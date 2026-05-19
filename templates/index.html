@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>麵包辨識結果</title>
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+</head>
+<body>
+    <h1>🍞 麵包辨識結果</h1>
+    <div id="result">
+        <img id="result-image" src="" style="max-width:500px;"><br>
+        <h3 id="bread-list"></h3>
+        <p id="total-count"></p>
+        <p id="total-price"></p>
+    </div>
+
+    <script>
+        const socket = io();
+
+        socket.on('detection_result', function (data) {
+            document.getElementById('result-image').src = 'data:image/jpeg;base64,' + data.image;
+
+            let breadText = '';
+            for (const [bread, count] of Object.entries(data.counts)) {
+                breadText += `${bread}: ${count} 個<br>`;
+            }
+
+            document.getElementById('bread-list').innerHTML = breadText;
+            document.getElementById('total-count').innerText = `總數量：${data.total_count} 個`;
+            document.getElementById('total-price').innerText = `總價格：${data.total_price} 元`;
+        });
+    </script>
+</body>
+</html>
